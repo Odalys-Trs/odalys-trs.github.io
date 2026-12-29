@@ -7,7 +7,7 @@ var CONFIG = {
     whatsappNumber: '584125785548',
     storeName: 'Odalys Torrens',
     currency: '$',
-    themeColor: '#D4AF37',
+    themeColor: '#D98FA9',
     bgMusic: '',
     bgVolume: 15
 };

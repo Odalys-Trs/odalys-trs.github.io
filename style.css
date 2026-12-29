@@ -8,21 +8,21 @@
     --font-body: 'Roboto', -apple-system, sans-serif;
 
     /* Color Palette — Luxe Homey (Cream & Gold) */
-    --bg-color: #FDFBF7;
+    --bg-color: #FFF9FB;
     --bg-card: #FFFFFF;
-    --bg-alt: #F4EFE6;
-    --bg-warm: #FAF8F2;
-    --text-main: #332F2A;
-    --text-secondary: #5C554B;
-    --text-light: #8A8175;
+    --bg-alt: #F9EAF0;
+    --bg-warm: #FFF1F6;
+    --text-main: #3D2D34;
+    --text-secondary: #715762;
+    --text-light: #9B7F8A;
 
     /* Accents — Classic Gold */
-    --accent: #D4AF37;
-    --accent-light: #E8CD7A;
-    --accent-dark: #C59B27;
-    --accent-gradient: linear-gradient(135deg, #D4AF37, #E8CD7A, #C59B27);
-    --accent-glow: rgba(212, 175, 55, 0.25);
-    --accent-soft: rgba(212, 175, 55, 0.10);
+    --accent: #D98FA9;
+    --accent-light: #F4C8D8;
+    --accent-dark: #C96F93;
+    --accent-gradient: linear-gradient(135deg, #D98FA9, #F4C8D8, #E7A8BF);
+    --accent-glow: rgba(217, 143, 169, 0.25);
+    --accent-soft: rgba(217, 143, 169, 0.10);
 
     /* Borders & Surfaces */
     --glass-border: rgba(0, 0, 0, 0.09);
@@ -132,7 +132,7 @@ h6 {
     position: absolute;
     font-size: 32px;
     /* Elegant size for all screens */
-    color: #C59B27;
+    color: #D98FA9;
     /* Premium Solid Gold for a beautiful watermark effect */
     opacity: 0.15 !important;
     /* Lowered opacity for a subtle, integrated look */
@@ -449,11 +449,11 @@ header {
     font-family: 'Great Vibes', cursive;
     font-size: 28px;
     font-weight: 400;
-    background: linear-gradient(to right, #B8860B, #E8CD7A, #D4AF37);
+    background: linear-gradient(to right, #C96F93, #F4C8D8, #D98FA9);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    transform: translateY(5px);
-    margin-right: 10px;
+    transform: none;
+    margin: 0;
     z-index: 2;
 }
 
@@ -462,11 +462,12 @@ header {
     font-size: 18px;
     font-weight: 700;
     letter-spacing: 4px;
-    background: linear-gradient(to right, #D4AF37, #E8CD7A, #C59B27);
+    background: linear-gradient(to right, #D98FA9, #F4C8D8, #C96F93);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     text-transform: uppercase;
     display: block;
+    margin: 0;
 }
 
 .icon-btn {
@@ -632,7 +633,7 @@ header {
 .hero-slide-content .slide-badge {
     display: inline-block;
     padding: 4px 12px;
-    background: rgba(196, 136, 42, 0.85);
+    background: rgba(201, 111, 147, 0.88);
     border-radius: var(--radius-full);
     font-size: 11px;
     font-weight: 700;
@@ -657,22 +658,22 @@ header {
 
 /* Fallback slide (no banners yet) */
 .hero-slide-fallback {
-    background-color: #C7A044;
+    background-color: #F4C8D8;
     background-image:
-        linear-gradient(90deg, rgba(199, 160, 68, 0.68) 0%, rgba(199, 160, 68, 0.54) 45%, rgba(199, 160, 68, 0.24) 68%, rgba(199, 160, 68, 0.02) 100%),
-        url('./icons/icon-horizontal.png');
-    background-position: center, right center;
-    background-size: 100% 100%, auto 100%;
+        linear-gradient(90deg, rgba(244, 200, 216, 0.76) 0%, rgba(244, 200, 216, 0.58) 45%, rgba(244, 200, 216, 0.26) 68%, rgba(244, 200, 216, 0.02) 100%),
+        url('./icons/icon-horizontal-pink.png');
+    background-position: center;
+    background-size: cover;
     background-repeat: no-repeat;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
 }
 
 .hero-slide-fallback .hero-slide-content {
     padding: 36px 28px;
     text-align: left;
-    width: 60%;
+    width: 100%;
 }
 
 .hero-slide-fallback h2 {
@@ -909,10 +910,6 @@ header {
 
     .hero-slide-content p {
         font-size: 12px;
-    }
-
-    .hero-slide-fallback .hero-slide-content {
-        width: 68%;
     }
 
     .hero-arrow {
@@ -2894,12 +2891,12 @@ body.dark-theme {
     --text-main: #F3EFE8;
     --text-secondary: #C9C2B7;
     --text-light: #A39B8F;
-    --accent: #E3C35B;
-    --accent-light: #F0D987;
-    --accent-dark: #E3C35B;
-    --accent-gradient: linear-gradient(135deg, #A78227, #E3C35B, #9D761F);
-    --accent-glow: rgba(227, 195, 91, 0.2);
-    --accent-soft: rgba(227, 195, 91, 0.12);
+    --accent: #E7A8BF;
+    --accent-light: #F6CFE0;
+    --accent-dark: #E7A8BF;
+    --accent-gradient: linear-gradient(135deg, #C96F93, #E7A8BF, #D98FA9);
+    --accent-glow: rgba(231, 168, 191, 0.2);
+    --accent-soft: rgba(231, 168, 191, 0.12);
     --glass-border: rgba(255, 255, 255, 0.12);
     --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.16);
     --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.42), 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -2985,6 +2982,6 @@ body.dark-theme #layaway-options > div {
 }
 
 body.dark-theme .toast {
-    background: #E3C35B;
+    background: #E7A8BF;
     color: #171717;
 }
