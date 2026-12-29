@@ -595,8 +595,8 @@ function getSettingsPayload() {
         bgVolume: Number(document.getElementById('cfg-bg-volume')?.value) || 15,
         rateUsd: document.getElementById('cfg-rate-usd')?.value || '',
         rateEur: document.getElementById('cfg-rate-eur')?.value || '',
-        rateManual: document.getElementById('cfg-rate-manual')?.value || '',
-        rateActive: document.getElementById('cfg-rate-active')?.value || 'none',
+        rateManual: '',
+        rateActive: 'usd',
         departments: ADMIN_STATE.config.departments,
         categories: ADMIN_STATE.config.categories
     };
@@ -613,8 +613,8 @@ function fillStoreSettings() {
         'cfg-bg-volume': config.bgVolume || 15,
         'cfg-rate-usd': config.rateUsd || '',
         'cfg-rate-eur': config.rateEur || '',
-        'cfg-rate-manual': config.rateManual || '',
-        'cfg-rate-active': config.rateActive || 'none'
+        'cfg-rate-manual': '',
+        'cfg-rate-active': 'usd'
     };
     Object.keys(fields).forEach(id => {
         const element = document.getElementById(id);
@@ -692,8 +692,19 @@ async function uploadMusicFile(input) {
     }
 }
 
-function syncBCVRate() {
-    adminToast('La sincronización BCV no está configurada; introduce la tasa manualmente.');
+async function syncBCVRate(currency) {
+    const status = document.getElementById('rate-sync-status');
+    try {
+        const result = await adminRequest('syncBCVRates', { currency });
+        document.getElementById('cfg-rate-usd').value = result.rateUsd || '';
+        document.getElementById('cfg-rate-eur').value = result.rateEur || '';
+        if (status) status.textContent = `Tasas BCV actualizadas: USD ${result.rateUsd} · EUR ${result.rateEur}`;
+        adminToast('Tasas BCV actualizadas');
+    } catch (error) {
+        console.error('No se pudieron actualizar las tasas BCV:', error);
+        if (status) status.textContent = error.message || 'No se pudieron actualizar las tasas';
+        adminToast(error.message || 'No se pudieron actualizar las tasas', true);
+    }
 }
 
 function switchAdminSection(section, trigger) {

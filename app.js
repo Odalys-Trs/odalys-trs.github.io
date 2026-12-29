@@ -14,15 +14,72 @@ const APP_STATE = {
 let heroInterval = null;
 let heroCurrentSlide = 0;
 let toastTimeout = null;
+let installPrompt = null;
 
 function initApp() {
     initTheme();
     registerServiceWorker();
+    setupPwaInstallPrompt();
     loadCart();
     loadFavorites();
     setupStoreListeners();
     updateCartBadge();
     loadStoreData();
+}
+
+function setupPwaInstallPrompt() {
+    const bar = document.getElementById('pwa-install-bar');
+    const installButton = document.getElementById('pwa-install-button');
+    const dismissButton = document.getElementById('pwa-install-dismiss');
+    if (!bar || !installButton || !dismissButton) return;
+
+    const dismissed = sessionStorage.getItem('pwa_install_dismissed') === 'true';
+    if (dismissed) return;
+
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const inStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (ios && !inStandaloneMode) {
+        bar.hidden = false;
+        document.body.classList.add('pwa-install-visible');
+        installButton.textContent = 'Cómo instalar';
+        installButton.addEventListener('click', () => {
+            showToast('En Safari, toca Compartir y luego “Añadir a pantalla de inicio”.');
+        });
+        dismissButton.addEventListener('click', () => {
+            sessionStorage.setItem('pwa_install_dismissed', 'true');
+            bar.hidden = true;
+            document.body.classList.remove('pwa-install-visible');
+        });
+        return;
+    }
+
+    window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        installPrompt = event;
+        bar.hidden = false;
+        document.body.classList.add('pwa-install-visible');
+    });
+
+    installButton.addEventListener('click', async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        bar.hidden = true;
+        document.body.classList.remove('pwa-install-visible');
+    });
+
+    dismissButton.addEventListener('click', () => {
+        sessionStorage.setItem('pwa_install_dismissed', 'true');
+        bar.hidden = true;
+        document.body.classList.remove('pwa-install-visible');
+    });
+
+    window.addEventListener('appinstalled', () => {
+        installPrompt = null;
+        bar.hidden = true;
+        document.body.classList.remove('pwa-install-visible');
+    });
 }
 
 function registerServiceWorker() {

@@ -506,7 +506,7 @@
                                 <label>Tasa USD BCV</label>
                                 <div style="display:flex; gap:8px;">
                                     <input type="number" id="cfg-rate-usd" class="form-control" step="0.01" placeholder="Ej: 36.50">
-                                    <button type="button" class="submit-btn" style="width: auto; padding: 0 12px; font-size: 14px;" onclick="syncBCVRate('usd')">
+                                    <button type="button" class="submit-btn" style="width: auto; padding: 0 12px; font-size: 14px;" onclick="syncBCVRate('usd')" title="Actualizar tasas desde el BCV">
                                         <i class="ph ph-arrows-clockwise"></i>
                                     </button>
                                 </div>
@@ -515,27 +515,15 @@
                                 <label>Tasa EUR BCV</label>
                                 <div style="display:flex; gap:8px;">
                                     <input type="number" id="cfg-rate-eur" class="form-control" step="0.01" placeholder="Ej: 39.50">
-                                    <button type="button" class="submit-btn" style="width: auto; padding: 0 12px; font-size: 14px;" onclick="syncBCVRate('eur')">
+                                    <button type="button" class="submit-btn" style="width: auto; padding: 0 12px; font-size: 14px;" onclick="syncBCVRate('eur')" title="Actualizar tasas desde el BCV">
                                         <i class="ph ph-arrows-clockwise"></i>
                                     </button>
                                 </div>
                             </div>
                         </div>
-                        <div class="form-row">
-                            <div class="form-group" style="flex: 1;">
-                                <label>Tasa Personalizada (Paralela)</label>
-                                <input type="number" id="cfg-rate-manual" class="form-control" step="0.01" placeholder="Ej: 40.00">
-                            </div>
-                            <div class="form-group" style="flex: 1;">
-                                <label>Tasa Activa a Usar</label>
-                                <select id="cfg-rate-active" class="form-control">
-                                    <option value="usd">Dólar BCV</option>
-                                    <option value="eur">Euro BCV</option>
-                                    <option value="manual">Personalizada</option>
-                                    <option value="none">No usar Bolívares</option>
-                                </select>
-                            </div>
-                        </div>
+                        <p id="rate-sync-status" style="font-size:12px;color:var(--text-light);margin:4px 0 10px;">
+                            Las tasas USD y EUR se actualizan automáticamente desde el sitio oficial del BCV.
+                        </p>
                         <button type="submit" class="submit-btn" style="margin-top: 10px;">
                             <i class="ph ph-floppy-disk"></i> Guardar Tasas
                         </button>

@@ -5,7 +5,7 @@
     "start_url": "./index.html",
     "display": "standalone",
     "background_color": "#0a0a0a",
-    "theme_color": "#b78727",
+    "theme_color": "#D98FA9",
     "orientation": "portrait",
     "categories": ["shopping", "lifestyle"],
     "icons": [

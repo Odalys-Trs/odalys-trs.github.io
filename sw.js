@@ -1,4 +1,4 @@
-const CACHE_NAME = 'odalys-torrens-v73';
+const CACHE_NAME = 'odalys-torrens-v76';
 
 const STATIC_ASSETS = [
     './',
@@ -10,7 +10,10 @@ const STATIC_ASSETS = [
     './config-appsscript.js',
     './manifest.json',
     './icons/icon-horizontal.png',
-    './icons/icon-horizontal-pink.png'
+    './icons/icon-horizontal-pink.png',
+    './logo-v-192.png',
+    './logo-v-512.png',
+    './icons/app-icon-transparent.png'
 ];
 
 // Install — cache static shell
