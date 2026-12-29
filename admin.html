@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Odalys Torrens — Panel de Gestión</title>
+    <meta name="theme-color" content="#121210">
+    
+    <!-- Preload Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Icons & Styles -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css" />
+    <link rel="stylesheet" href="style.css?v=53">
+</head>
+<body style="padding-bottom: 40px;">
+
+    <!-- Ambient -->
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <!-- ===== LOGIN SECURITY SCREEN ===== -->
+    <div class="pin-screen" id="login-screen" style="display:none;">
+        <div class="pin-logo">Odalys Torrens</div>
+        <div style="font-size:18px; font-weight:700; margin-bottom:4px;">Acceso Seguro</div>
+        <div class="pin-subtitle" style="margin-bottom:24px;">Ingresa tus credenciales de administrador</div>
+        <div style="font-size:11px; color:rgba(255,255,255,0.55); margin:-14px 0 16px; text-align:center;">
+            La contraseña se define en las propiedades del proyecto de Apps Script.
+        </div>
+
+        <form id="login-form" style="width:100%; max-width:280px; display:flex; flex-direction:column; gap:12px;">
+            <div class="form-group" style="text-align:left; margin:0;">
+                <label style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:4px;">Usuario</label>
+                <input type="text" id="login-email" class="form-control" value="Odalys Torrens" autocomplete="username" required style="background:rgba(255,255,255,0.05); color:#fff; border-color:rgba(255,255,255,0.1);">
+            </div>
+            <div class="form-group" style="text-align:left; margin:0;">
+                <label style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:4px;">Contraseña</label>
+                <input type="password" id="login-pwd" class="form-control" placeholder="Contraseña configurada en Apps Script" autocomplete="current-password" required style="background:rgba(255,255,255,0.05); color:#fff; border-color:rgba(255,255,255,0.1);">
+            </div>
+            <p id="login-message" role="alert" style="display:none; color:#ffb4a8; font-size:12px; text-align:left;"></p>
+            
+            <button type="submit" class="submit-btn" id="login-btn" style="margin-top:10px; display:flex; justify-content:center; align-items:center; gap:8px;">
+                <i class="ph ph-sign-in"></i> Iniciar Sesión
+            </button>
+            
+            <button type="button" class="pin-key fn" onclick="window.location.href='index.html'" style="width:100%; height:45px; border-radius:12px; font-size:14px; margin-top:8px;">
+                <i class="ph ph-storefront"></i> Volver a la Tienda
+            </button>
+        </form>
+    </div>
+
+    <!-- ===== ADMIN CONTENT (hidden until PIN) ===== -->
+    <template id="admin-template">
+    <div class="admin-layout" id="admin-content">
+
+        <!-- Sidebar (desktop) -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-logo">Odalys Torrens <span>Admin</span></div>
+            <ul class="sidebar-nav">
+                <li class="active" onclick="switchAdminSection('dashboard', this)">
+                    <i class="ph ph-chart-pie-slice"></i> Dashboard
+                </li>
+                <li onclick="switchAdminSection('products', this)">
+                    <i class="ph ph-package"></i> Productos
+                </li>
+                <li onclick="switchAdminSection('banners', this)">
+                    <i class="ph ph-image"></i> Banners
+                </li>
+                <li onclick="switchAdminSection('sections', this)">
+                    <i class="ph ph-tree-structure"></i> Secciones
+                </li>
+                <li onclick="switchAdminSection('orders', this)">
+                    <i class="ph ph-clipboard-text"></i> Órdenes
+                </li>
+                <li onclick="switchAdminSection('customers', this)">
+                    <i class="ph ph-users"></i> Clientes
+                </li>
+                <li onclick="switchAdminSection('store-settings', this)">
+                    <i class="ph ph-gear-six"></i> Ajustes
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="#" onclick="logout(); return false;" style="margin-bottom:8px; color:var(--danger);"><i class="ph ph-sign-out"></i> Cerrar Sesión</a>
+                <a href="index.html"><i class="ph ph-storefront"></i> Ver Tienda</a>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="admin-main">
+
+            <!-- Mobile Header -->
+            <header class="desktop-only" style="display:none;"></header>
+            <header style="margin:-28px -28px 20px; padding:14px 20px;">
+                <div class="logo">Odalys Torrens Admin</div>
+                <div class="header-actions">
+                    <button class="icon-btn" onclick="logout()" title="Cerrar sesión" style="width:38px;height:38px;color:var(--danger);">
+                        <i class="ph ph-sign-out" style="font-size:18px;"></i>
+                    </button>
+                    <button class="icon-btn" onclick="window.location.href='index.html'" title="Ver tienda" style="width:38px;height:38px;">
+                        <i class="ph ph-storefront" style="font-size:18px;"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Mobile Tabs -->
+            <div class="mobile-admin-tabs">
+                <div class="tabs-inner">
+                    <button class="dept-pill active" onclick="switchAdminSection('dashboard',null);setMobileTab(this)"><i class="ph ph-chart-pie-slice"></i> Dashboard</button>
+                    <button class="dept-pill" onclick="switchAdminSection('products',null);setMobileTab(this)"><i class="ph ph-package"></i> Productos</button>
+                    <button class="dept-pill" onclick="switchAdminSection('banners',null);setMobileTab(this)"><i class="ph ph-image"></i> Banners</button>
+                    <button class="dept-pill" onclick="switchAdminSection('sections',null);setMobileTab(this)"><i class="ph ph-tree-structure"></i> Secciones</button>
+                    <button class="dept-pill" onclick="switchAdminSection('orders',null);setMobileTab(this)"><i class="ph ph-clipboard-text"></i> Órdenes</button>
+                    <button class="dept-pill" onclick="switchAdminSection('customers',null);setMobileTab(this)"><i class="ph ph-users"></i> Clientes</button>
+                    <button class="dept-pill" onclick="switchAdminSection('store-settings',null);setMobileTab(this)"><i class="ph ph-gear-six"></i> Ajustes</button>
+                </div>
+            </div>
+
+            <!-- ===== DASHBOARD ===== -->
+            <div class="admin-section active" id="section-dashboard">
+                <div class="admin-page-header">
+                    <h1>Dashboard</h1>
+                    <p>Resumen en tiempo real de tu negocio</p>
+                </div>
+
+                <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+                    <button onclick="shareCatalog()" class="submit-btn" style="flex:1; min-width:180px; padding:10px 16px; font-size:13px;">
+                        <i class="ph ph-share-network"></i> Compartir Catálogo
+                    </button>
+                    <button onclick="window.open('index.html','_blank')" class="submit-btn" style="flex:1; min-width:180px; padding:10px 16px; font-size:13px; background:transparent; border:1px solid rgba(0,0,0,0.1); color:var(--text-primary);">
+                        <i class="ph ph-eye"></i> Ver Tienda
+                    </button>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:rgba(27,77,66,0.08); color:var(--accent);">
+                            <i class="ph ph-package"></i>
+                        </div>
+                        <h3 id="stat-products">0</h3>
+                        <p>Productos en catálogo</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:rgba(37,99,235,0.08); color:var(--info);">
+                            <i class="ph ph-clipboard-text"></i>
+                        </div>
+                        <h3 id="stat-orders">0</h3>
+                        <p>Órdenes totales</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:rgba(22,163,74,0.08); color:var(--success);">
+                            <i class="ph ph-currency-dollar"></i>
+                        </div>
+                        <h3 id="stat-revenue">$0</h3>
+                        <p>Ingresos aprobados</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:rgba(217,119,6,0.08); color:var(--warning);">
+                            <i class="ph ph-trophy"></i>
+                        </div>
+                        <h3 id="stat-top" style="font-size:16px;">—</h3>
+                        <p>Producto más vendido</p>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-title"><i class="ph ph-clock-countdown" style="color:var(--accent);"></i> Órdenes Recientes</div>
+                    <div id="recent-orders-list"></div>
+                </div>
+            </div>
+
+            <!-- ===== PRODUCTS ===== -->
+            <div class="admin-section" id="section-products">
+                <div class="admin-page-header">
+                    <h1>Gestión de Productos</h1>
+                    <p>Añade, edita o elimina productos del catálogo</p>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-title"><i class="ph ph-plus-circle" style="color:var(--accent);"></i> Añadir Producto</div>
+                    <form id="admin-form">
+                        <input type="hidden" id="p-id">
+                        <div class="form-group">
+                            <label>Nombre del Producto</label>
+                            <input type="text" id="p-name" class="form-control" required placeholder="Ej: Reloj de Cuero Vintage">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Precio ($)</label>
+                                <input type="number" id="p-price" class="form-control" required min="0" step="0.01" placeholder="99.99">
+                            </div>
+                            <div class="form-group">
+                                <label>Fotografías (hasta 4)</label>
+                                <input type="file" id="p-image" class="form-control" accept="image/*" multiple style="padding-top: 6px;">
+                                <small>Se guardan en una carpeta de Drive con el nombre e ID del producto; al reemplazarlas se borran las anteriores.</small>
+                                <input type="hidden" id="p-icon" value="">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Departamento</label>
+                                <select id="p-dept" class="form-control" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Categoría</label>
+                                <select id="p-cat" class="form-control" required></select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Stock (Disponibilidad)</label>
+                                <input type="number" id="p-stock" class="form-control" placeholder="Ej: 10" min="0">
+                            </div>
+                            <div class="form-group" style="flex: 2;">
+                                <label>Tallas (Separadas por comas)</label>
+                                <input type="text" id="p-sizes" class="form-control" placeholder="Ej: S, M, L, XL">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Colores (Separados por comas)</label>
+                            <input type="text" id="p-colors" class="form-control" placeholder="Ej: Rojo, Azul, Verde">
+                        </div>
+                        <div class="form-group" style="display:flex; align-items:center; gap:10px; padding: 8px 0;">
+                            <input type="checkbox" id="p-featured" style="width:18px; height:18px; accent-color: var(--accent); cursor:pointer;">
+                            <label for="p-featured" style="margin:0; font-weight:600; font-size:13px; cursor:pointer;">
+                                <i class="ph ph-star" style="color: var(--warning);"></i> Destacar en el Carrusel de Inicio
+                            </label>
+                        </div>
+                        <button type="submit" class="submit-btn" id="p-submit-btn">
+                            <i class="ph ph-floppy-disk"></i> Guardar Producto
+                        </button>
+                    </form>
+                </div>
+
+                <div class="admin-card-title" style="margin-bottom:10px;">
+                    <i class="ph ph-list-dashes" style="color:var(--accent);"></i> Inventario Actual
+                </div>
+                <div class="admin-table-wrapper" style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Nombre</th>
+                                <th>Precio</th>
+                                <th>Etiquetas</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== SECTIONS ===== -->
+            <div class="admin-section" id="section-sections">
+                <div class="admin-page-header">
+                    <h1>Gestor de Secciones</h1>
+                    <p>Crea departamentos y categorías sin tocar código</p>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-title"><i class="ph ph-buildings" style="color:var(--accent);"></i> Departamentos</div>
+                    <div class="section-chips" id="dept-chips"></div>
+                    <div class="add-section-row">
+                        <input type="text" id="new-dept-input" placeholder="Nuevo departamento...">
+                        <button onclick="addDepartment()"><i class="ph ph-plus"></i> Añadir</button>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-title"><i class="ph ph-tag" style="color:var(--accent);"></i> Categorías</div>
+                    <div class="section-chips" id="cat-chips"></div>
+                    <div class="add-section-row">
+                        <input type="text" id="new-cat-input" placeholder="Nueva categoría...">
+                        <button onclick="addCategory()"><i class="ph ph-plus"></i> Añadir</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ORDERS ===== -->
+            <div class="admin-section" id="section-orders">
+                <div class="admin-page-header">
+                    <h1>Gestión de Órdenes</h1>
+                    <p>Registra y administra pedidos</p>
+                </div>
+
+                <div class="stats-row" style="margin-bottom:20px;">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:rgba(217,119,6,0.08); color:var(--warning);">
+                            <i class="ph ph-hourglass-medium"></i>
+                        </div>
+                        <h3 id="stat-pending">0</h3>
+                        <p>Pendientes</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:rgba(22,163,74,0.08); color:var(--success);">
+                            <i class="ph ph-check-circle"></i>
+                        </div>
+                        <h3 id="stat-approved">0</h3>
+                        <p>Aprobadas</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:rgba(27,77,66,0.08); color:var(--accent);">
+                            <i class="ph ph-package"></i>
+                        </div>
+                        <h3 id="stat-delivered">0</h3>
+                        <p>Entregadas</p>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-title"><i class="ph ph-note-pencil" style="color:var(--accent);"></i> Registrar Orden</div>
+                    <form id="order-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nombre del Cliente</label>
+                                <input type="text" id="o-client" class="form-control" required placeholder="Ej: María López">
+                            </div>
+                            <div class="form-group">
+                                <label>Monto Total ($)</label>
+                                <input type="number" id="o-amount" class="form-control" required min="0" step="0.01" placeholder="150.00">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Detalle del Pedido</label>
+                            <input type="text" id="o-detail" class="form-control" required placeholder="Ej: 2x Vestido Seda, 1x Bolso Tote">
+                        </div>
+                        <div class="form-group" style="display:flex; align-items:center; gap:10px; margin-bottom: 16px;">
+                            <input type="checkbox" id="o-is-layaway" style="width:18px; height:18px; accent-color: var(--accent); cursor:pointer;">
+                            <label for="o-is-layaway" style="margin:0; font-weight:600; font-size:13px; cursor:pointer;">
+                                Registrar como Apartado (Permite registrar abonos luego)
+                            </label>
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            <i class="ph ph-plus-circle"></i> Registrar Orden
+                        </button>
+                    </form>
+                </div>
+
+                <div class="admin-card-title" style="margin-bottom:10px;">
+                    <i class="ph ph-list-checks" style="color:var(--accent);"></i> Historial de Órdenes
+                </div>
+                <div class="admin-table-wrapper" style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Estado</th>
+                                <th>Cliente</th>
+                                <th>Detalle</th>
+                                <th>Monto</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== CUSTOMERS ===== -->
+            <div class="admin-section" id="section-customers">
+                <div class="admin-page-header">
+                    <h1>Base de Clientes (CRM)</h1>
+                    <p>Directorio automático generado por los pedidos realizados.</p>
+                </div>
+
+                <div class="admin-card-title" style="margin-bottom:10px;">
+                    <i class="ph ph-users" style="color:var(--accent);"></i> Todos los Clientes
+                </div>
+                <div class="admin-table-wrapper" style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Cédula / Documento</th>
+                                <th>Teléfono</th>
+                                <th>Dirección Reciente</th>
+                                <th>Total Comprado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customers-tbody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== BANNERS ===== -->
+            <div class="admin-section" id="section-banners">
+                <div class="admin-page-header">
+                    <h1>Banners Promocionales</h1>
+                    <p>Gestiona las campañas visuales que aparecen en el carrusel principal de la tienda</p>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-title"><i class="ph ph-image" style="color:var(--accent);"></i> Subir Nuevo Banner</div>
+                    <form id="banner-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Imagen del Banner (Recomendado 16:9 HD)</label>
+                                <input type="file" id="b-image" class="form-control" accept="image/*" required style="padding-top: 6px;">
+                            </div>
+                            <div class="form-group">
+                                <label>Título de la Campaña</label>
+                                <input type="text" id="b-title" class="form-control" required placeholder="Ej: Especial Verano">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Subtítulo (Opcional)</label>
+                                <input type="text" id="b-subtitle" class="form-control" placeholder="Ej: Hasta 50% de descuento">
+                            </div>
+                            <div class="form-group">
+                                <label>Texto del Botón</label>
+                                <input type="text" id="b-btn-text" class="form-control" placeholder="Ej: Explorar, Ver Catálogo">
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn" id="b-submit-btn">
+                            <i class="ph ph-upload-simple"></i> Guardar y Publicar Banner
+                        </button>
+                    </form>
+                </div>
+
+                <div class="admin-card-title" style="margin-bottom:10px;">
+                    <i class="ph ph-images" style="color:var(--accent);"></i> Campañas Activas
+                </div>
+                <div class="admin-table-wrapper" style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Visual</th>
+                                <th>Detalles de Campaña</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="banners-tbody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== STORE SETTINGS ===== -->
+            <div class="admin-section" id="section-store-settings">
+                <div class="admin-page-header">
+                    <h1>Ajustes de la Tienda</h1>
+                    <p>Configura el nombre, moneda y datos de contacto de tu negocio</p>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-title"><i class="ph ph-storefront" style="color:var(--accent);"></i> Identidad del Negocio</div>
+                    <form id="store-settings-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nombre de la Tienda</label>
+                                <input type="text" id="cfg-store-name" class="form-control" placeholder="Ej: Boutique Elegancia" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Símbolo de Moneda</label>
+                                <input type="text" id="cfg-currency" class="form-control" placeholder="$" maxlength="5" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Número de WhatsApp (con código de país)</label>
+                                <input type="tel" id="cfg-whatsapp" class="form-control" placeholder="Ej: 5491112345678" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Color del Tema Principal</label>
+                                <input type="color" id="cfg-theme-color" class="form-control" style="height: 48px; padding: 4px; cursor: pointer;" value="#b78727">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="ph ph-music-note"></i> Música de Fondo (.mp3)</label>
+                            <div style="display:flex; gap:8px;">
+                                <input type="url" id="cfg-bg-music" class="form-control" placeholder="https://..." style="flex:1;">
+                                <label class="submit-btn" style="width:auto; padding:0 12px; font-size:14px; display:flex; align-items:center; cursor:pointer;" title="Subir archivo mp3">
+                                    <i class="ph ph-upload-simple"></i>
+                                    <input type="file" id="cfg-music-file" accept="audio/mpeg" style="display:none;" onchange="uploadMusicFile(this)">
+                                </label>
+                            </div>
+                            <small id="music-upload-status" style="font-size:11px; color:var(--text-light); margin-top:4px; display:block;">Pega un enlace o sube un archivo .mp3</small>
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+                                <i class="ph ph-speaker-low" style="color:var(--text-light);"></i>
+                                <input type="range" id="cfg-bg-volume" min="1" max="100" value="15" style="flex:1; accent-color:var(--accent); cursor:pointer;">
+                                <i class="ph ph-speaker-high" style="color:var(--text-light);"></i>
+                                <span id="cfg-volume-label" style="font-size:12px; font-weight:700; min-width:35px; text-align:center;">15%</span>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn" style="margin-top: 10px;">
+                            <i class="ph ph-floppy-disk"></i> Guardar Ajustes
+                        </button>
+                    </form>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-title"><i class="ph ph-currency-circle-dollar" style="color:var(--accent);"></i> Centro de Tasas (Bs.)</div>
+                    <form id="rate-settings-form">
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 2;">
+                                <label>Tasa USD BCV</label>
+                                <div style="display:flex; gap:8px;">
+                                    <input type="number" id="cfg-rate-usd" class="form-control" step="0.01" placeholder="Ej: 36.50">
+                                    <button type="button" class="submit-btn" style="width: auto; padding: 0 12px; font-size: 14px;" onclick="syncBCVRate('usd')">
+                                        <i class="ph ph-arrows-clockwise"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group" style="flex: 2;">
+                                <label>Tasa EUR BCV</label>
+                                <div style="display:flex; gap:8px;">
+                                    <input type="number" id="cfg-rate-eur" class="form-control" step="0.01" placeholder="Ej: 39.50">
+                                    <button type="button" class="submit-btn" style="width: auto; padding: 0 12px; font-size: 14px;" onclick="syncBCVRate('eur')">
+                                        <i class="ph ph-arrows-clockwise"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Tasa Personalizada (Paralela)</label>
+                                <input type="number" id="cfg-rate-manual" class="form-control" step="0.01" placeholder="Ej: 40.00">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Tasa Activa a Usar</label>
+                                <select id="cfg-rate-active" class="form-control">
+                                    <option value="usd">Dólar BCV</option>
+                                    <option value="eur">Euro BCV</option>
+                                    <option value="manual">Personalizada</option>
+                                    <option value="none">No usar Bolívares</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn" style="margin-top: 10px;">
+                            <i class="ph ph-floppy-disk"></i> Guardar Tasas
+                        </button>
+                    </form>
+                </div>
+
+                <div class="admin-card" style="background: rgba(27,77,66,0.04); border-color: rgba(27,77,66,0.1);">
+                    <div class="admin-card-title"><i class="ph ph-info" style="color:var(--accent);"></i> Información</div>
+                    <p style="font-size:13px; color:var(--text-light); line-height:1.7;">
+                        Los cambios que guardes aquí se reflejan <strong>en tiempo real</strong> en toda la tienda pública.
+                        El catálogo se administra con Google Sheets y Apps Script. La contraseña del panel se configura
+                        por separado en las propiedades del proyecto de Apps Script.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    </template>
+    
+    <div id="admin-container"></div>
+
+    <!-- Payment Management Modal -->
+    <div class="drawer-overlay" id="payment-modal" onclick="if(typeof closePaymentModal === 'function') closePaymentModal(event)" style="z-index:4000;">
+        <div class="drawer-content" onclick="event.stopPropagation()" style="height: auto; max-height:90vh; overflow-y:auto; padding: 32px 24px; border-radius: 24px 24px 0 0;">
+            <button class="drawer-close" onclick="if(typeof closePaymentModal === 'function') closePaymentModal()" aria-label="Cerrar"><i class="ph ph-x"></i></button>
+            <h2 style="font-size:20px; font-weight:800; margin-bottom:8px;"><i class="ph ph-wallet"></i> Gestión de Pagos</h2>
+            <p style="font-size:13px; color:var(--text-light); margin-bottom:16px;">Orden: <strong id="pay-modal-order-id"></strong><br>Saldo Pendiente: <strong id="pay-modal-remaining" style="color:var(--danger);">$0.00</strong></p>
+            
+            <!-- Payment Schedule Section -->
+            <div id="payment-schedule-section" style="margin-bottom: 16px; background:rgba(0,0,0,0.02); padding:14px; border-radius:12px; display:none;"></div>
+
+            <!-- History Section -->
+            <div id="payment-history-section" style="margin-bottom: 16px; background:rgba(0,0,0,0.02); padding:12px; border-radius:12px; display:none;">
+                <h3 style="font-size:14px; font-weight:700; margin-bottom:8px;"><i class="ph ph-receipt"></i> Historial de Abonos</h3>
+                <div id="payment-history-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <!-- Reminder Button Section -->
+            <div id="payment-reminder-section" style="margin-bottom: 16px; display:none;"></div>
+
+            <!-- Form Section -->
+            <div id="payment-form-section">
+                <h3 style="font-size:14px; font-weight:700; margin-bottom:10px;"><i class="ph ph-plus-circle"></i> Registrar Nuevo Abono</h3>
+                <form id="payment-form">
+                    <input type="hidden" id="pay-order-id">
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>Monto a Abonar ($)</label>
+                        <input type="number" id="pay-amount" class="form-control" required min="0.01" step="0.01" placeholder="Ej: 20.00">
+                    </div>
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>Método de Pago</label>
+                        <select id="pay-method" class="form-control" required>
+                            <option value="Zelle">Zelle</option>
+                            <option value="Pago Móvil">Pago Móvil</option>
+                            <option value="Efectivo $">Efectivo $</option>
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="Binance">Binance</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:20px;">
+                        <label>Referencia</label>
+                        <input type="text" id="pay-ref" class="form-control" required placeholder="Número de confirmación">
+                    </div>
+                    <button type="submit" class="submit-btn" style="width:100%;">
+                        <i class="ph ph-check-circle"></i> Guardar Abono
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div class="drawer-overlay" id="qr-modal" onclick="closeQrModal(event)" style="z-index:4000;">
+        <div class="drawer-content" onclick="event.stopPropagation()" style="height: auto; padding: 32px 24px; text-align:center; border-radius: 24px 24px 0 0;">
+            <button class="drawer-close" onclick="closeQrModal()" aria-label="Cerrar"><i class="ph ph-x"></i></button>
+            <h2 style="font-size:20px; font-weight:800; margin-bottom:16px;">Código QR</h2>
+            <div style="background:white; padding:16px; border-radius:16px; display:inline-block; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                <img id="qr-image" src="" alt="QR" style="width: 220px; height: 220px; object-fit: contain;">
+            </div>
+            <p style="font-size:14px; color:var(--text-light); margin-bottom: 20px;">Escanea este código para ver directamente el contenido.</p>
+            <button class="btn-large" id="qr-copy-btn" style="padding: 14px;">
+                <i class="ph ph-copy"></i> Copiar Enlace Original
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script src="config-appsscript.js"></script>
+    <script src="admin.js"></script>
+
+    <!-- PWA Service Worker -->
+    <script>
+        let newWorker;
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => {
+                        reg.onupdatefound = () => {
+                            newWorker = reg.installing;
+                            newWorker.onstatechange = () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    showUpdateBanner();
+                                }
+                            };
+                        };
+                    })
+                    .catch(err => console.warn('SW error:', err));
+            });
+
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!refreshing) {
+                    window.location.reload();
+                    refreshing = true;
+                }
+            });
+        }
+
+        function updatePWA() {
+            if (newWorker) {
+                newWorker.postMessage({ type: 'SKIP_WAITING' });
+            } else {
+                window.location.reload(true);
+            }
+        }
+
+        function showUpdateBanner() {
+            if (document.getElementById('pwa-update-banner')) return;
+            
+            const banner = document.createElement('div');
+            banner.id = 'pwa-update-banner';
+            banner.style.cssText = `
+                position: fixed; top: 16px; left: 16px; right: 16px; z-index: 9999;
+                background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+                border-radius: 16px; padding: 16px 20px;
+                display: flex; align-items: center; gap: 14px;
+                box-shadow: 0 8px 32px rgba(0,0,0,0.4); border: 1px solid rgba(183, 135, 39, 0.3);
+                animation: fadeDown 0.5s forwards;
+            `;
+            banner.innerHTML = `
+                <div style="flex:1;">
+                    <p style="color:#fff; font-weight:700; font-size:14px; margin-bottom:3px;">🌟 Nueva Versión</p>
+                    <p style="color:rgba(255,255,255,0.6); font-size:12px;">Hay mejoras disponibles.</p>
+                </div>
+                <button onclick="updatePWA()" style="background:var(--accent); color:#fff; border:none; padding:10px 18px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; white-space:nowrap;">
+                    Actualizar
+                </button>
+                <button onclick="this.parentElement.remove()" style="background:none; border:none; color:rgba(255,255,255,0.4); font-size:20px; cursor:pointer; padding:0 4px;">✕</button>
+            `;
+            if (!document.getElementById('fade-down-kf')) {
+                const style = document.createElement('style');
+                style.id = 'fade-down-kf';
+                style.innerHTML = `@keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }`;
+                document.head.appendChild(style);
+            }
+            document.body.appendChild(banner);
+        }
+    </script>
+</body>
+</html>

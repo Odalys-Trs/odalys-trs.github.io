@@ -1,1 +1,407 @@
-Hola
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Odalys Torrens — todo para ti en un solo lugar</title>
+    <meta name="description"
+        content="Odalys Torrens — Ropa, calzado, accesorios y tecnología en Venezuela. Compra fácil por WhatsApp con envío a todo el país.">
+    <meta name="theme-color" content="#b78727">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="logo-v-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Odalys Torrens">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Odalys Torrens — Todo para ti en un solo lugar">
+    <meta property="og:description"
+        content="Ropa, calzado, accesorios y tecnología en Venezuela. Compra fácil por WhatsApp con envío a todo el país.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_VE">
+
+    <!-- Preload Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Great+Vibes&family=Inter:wght@400;500;600&family=Roboto:wght@400;500;700;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons & Styles -->
+    <link rel="stylesheet" type="text/css"
+        href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css" />
+    <link rel="stylesheet" type="text/css"
+        href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Ambient Floating Icons -->
+    <div class="ambient-icons" id="ambient-icons-container" aria-hidden="true"></div>
+    <script>
+        (function () {
+            const container = document.getElementById('ambient-icons-container');
+            if (!container) return;
+
+            const iconTypes = [
+                'ph-couch', 'ph-t-shirt', 'ph-lamp', 'ph-handbag', 'ph-flower-lotus',
+                'ph-coffee', 'ph-sneaker', 'ph-plant', 'ph-dress', 'ph-cooking-pot',
+                'ph-armchair', 'ph-sunglasses', 'ph-baseball-cap', 'ph-device-mobile',
+                'ph-chair', 'ph-tote', 'ph-watch', 'ph-headset', 'ph-shopping-bag-open',
+                'ph-plug', 'ph-speaker-hifi', 'ph-backpack', 'ph-boot', 'ph-television',
+                'ph-camera', 'ph-game-controller', 'ph-coat-hanger', 'ph-shirt-folded'
+            ];
+
+            function generatePattern() {
+                const width = window.innerWidth;
+                const isMobile = width < 768;
+                const cols = isMobile ? 4 : 8;
+                const rows = isMobile ? 14 : 8;
+
+                let htmlBuffer = '';
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const type = iconTypes[Math.floor(Math.random() * iconTypes.length)];
+                        const baseTop = (r * (100 / rows));
+                        const baseLeft = (c * (100 / cols));
+                        const jitterTop = Math.random() * (80 / rows);
+                        const jitterLeft = Math.random() * (80 / cols);
+                        const finalTop = baseTop + jitterTop;
+                        const finalLeft = baseLeft + jitterLeft;
+                        const delay = (Math.random() * 12).toFixed(1);
+
+                        htmlBuffer += `<i class="ph-fill ${type} ambient-icon" style="top:${finalTop}%; left:${finalLeft}%; animation-delay:${delay}s;"></i>\n`;
+                    }
+                }
+                container.innerHTML = htmlBuffer;
+            }
+
+            generatePattern();
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(generatePattern, 250);
+            });
+        })();
+    </script>
+
+    <!-- Header -->
+    <header>
+        <div class="header-top">
+            <div class="logo">
+                <span class="logo-primary">Odalys</span>
+                <span class="logo-secondary">TORRENS</span>
+            </div>
+
+            <!-- Desktop Nav -->
+            <nav class="desktop-nav">
+                <a href="#" class="active-link"
+                    onclick="scrollToTop(); document.querySelectorAll('.desktop-nav a').forEach(a=>a.classList.remove('active-link')); this.classList.add('active-link'); return false;"><i
+                        class="ph-fill ph-house"></i> Inicio</a>
+                <a href="#"
+                    onclick="toggleSearch(); document.querySelectorAll('.desktop-nav a').forEach(a=>a.classList.remove('active-link')); this.classList.add('active-link'); return false;"><i
+                        class="ph ph-magnifying-glass"></i> Explorar</a>
+                <a href="#" onclick="openWhatsAppSupport(); return false;"><i class="ph ph-whatsapp-logo"></i>
+                    Soporte</a>
+            </nav>
+
+            <div class="header-actions">
+                <button class="icon-btn" onclick="window.location.href='admin.html'" title="Admin"
+                    aria-label="Panel Admin">
+                    <i class="ph ph-gear-six"></i>
+                </button>
+                <button class="icon-btn" id="theme-toggle" type="button" onclick="toggleTheme()"
+                    title="Activar tema oscuro" aria-label="Activar tema oscuro">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <button class="icon-btn" onclick="openCart()" title="Carrito" aria-label="Ver carrito">
+                    <i class="ph ph-handbag"></i>
+                    <span class="cart-badge" id="cart-badge" style="display:none;">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Integrated Search Bar -->
+        <div class="header-search">
+            <i class="ph ph-magnifying-glass"></i>
+            <input id="search-input" type="text" placeholder="Buscar en Odalys Torrens..."
+                oninput="searchProducts(this.value)" autocomplete="off">
+        </div>
+    </header>
+
+    <!-- Search Results Dropdown -->
+    <div class="search-results-dropdown" id="search-results" style="display:none;"></div>
+
+    <main>
+        <!-- Hero Carousel -->
+        <section class="hero-section">
+            <div class="hero-slider" id="hero-slider">
+                <button class="hero-arrow prev" onclick="heroSlide(-1)"><i class="ph ph-caret-left"></i></button>
+                <button class="hero-arrow next" onclick="heroSlide(1)"><i class="ph ph-caret-right"></i></button>
+                <div class="hero-dots" id="hero-dots"></div>
+            </div>
+        </section>
+
+        <!-- Trust / Benefits Bar -->
+        <section class="trust-bar">
+            <div class="trust-item">
+                <i class="ph ph-truck"></i>
+                <div>
+                    <strong>Productos Importados</strong>
+                    <span>de calidad</span>
+                </div>
+            </div>
+            <div class="trust-item">
+                <i class="ph ph-shield-check"></i>
+                <div>
+                    <strong>Compra Seguro</strong>
+                    <span>100% confiable</span>
+                </div>
+            </div>
+            <div class="trust-item">
+                <i class="ph ph-seal-check"></i>
+                <div>
+                    <strong>Calidad</strong>
+                    <span>Productos verificados</span>
+                </div>
+            </div>
+            <div class="trust-item">
+                <i class="ph ph-whatsapp-logo"></i>
+                <div>
+                    <strong>Soporte Directo</strong>
+                    <span>Respuesta inmediata</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- MARKETPLACE ZONE -->
+        <div class="marketplace-zone">
+
+            <!-- Departments & Categories -->
+            <section class="exploration-section">
+                <div class="scroll-row" id="public-depts" style="margin-bottom: 18px;">
+                    <div class="dept-pill active" data-dept="Todos" role="tab" aria-selected="true"><i
+                            class="ph ph-squares-four"></i> Todos</div>
+                </div>
+
+                <div class="section-title">
+                    Categorías <i class="ph ph-caret-right" style="font-size: 16px;"></i>
+                </div>
+                <div class="scroll-row" id="public-cats">
+                    <div class="cat-card active" data-cat="Todos">
+                        <i class="ph ph-sparkle"></i>
+                        <span>Novedades</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured / Lo Más Nuevo -->
+            <section class="featured-section" id="featured-section">
+                <div class="section-title">
+                    ✨ Lo Más Nuevo <i class="ph ph-caret-right" style="font-size: 16px;"></i>
+                </div>
+                <div class="featured-scroll" id="featured-scroll"></div>
+            </section>
+
+            <!-- Department Showcase Sections -->
+            <div id="dept-showcase-container"></div>
+
+            <!-- Products Grid -->
+            <section class="product-section">
+                <div class="section-title" style="padding: 0 20px; margin-top: 8px;">
+                    Catálogo Completo
+                    <span id="product-count"
+                        style="font-size: 13px; font-weight: 500; color: var(--text-light);"></span>
+                </div>
+                <div id="products-container" class="product-grid" role="list" aria-label="Catálogo de productos"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bottom Nav (Mobile) -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-link active" onclick="scrollToTop(); return false;">
+            <i class="ph-fill ph-house"></i>
+            <span>Inicio</span>
+        </a>
+        <a href="#" class="nav-link" onclick="toggleSearch(); return false;">
+            <i class="ph ph-magnifying-glass"></i>
+            <span>Explorar</span>
+        </a>
+        <a href="#" class="nav-link" onclick="openCart(); return false;">
+            <i class="ph ph-handbag"></i>
+            <span>Bolsa</span>
+        </a>
+        <a href="#" class="nav-link" onclick="openWhatsAppSupport(); return false;">
+            <i class="ph ph-whatsapp-logo"></i>
+            <span>Soporte</span>
+        </a>
+    </nav>
+
+    <!-- WhatsApp Floating Action Button -->
+    <a class="whatsapp-fab" href="javascript:void(0)" onclick="openWhatsAppSupport()" title="Chatea con nosotros"
+        aria-label="Contactar por WhatsApp">
+        <i class="ph-fill ph-whatsapp-logo"></i>
+        <span class="fab-pulse"></span>
+    </a>
+
+    <!-- Product Detail Drawer -->
+    <div class="drawer-overlay" id="product-detail-drawer" onclick="closeDrawer(event)">
+        <div class="drawer-content" onclick="event.stopPropagation()">
+            <button class="drawer-close" onclick="closeDrawer()" aria-label="Cerrar"><i class="ph ph-x"></i></button>
+            <div class="drawer-hero" id="drawer-img">📦</div>
+            <div class="drawer-info">
+                <h2 id="drawer-title">Producto</h2>
+                <div class="drawer-price" id="drawer-price">$0.00</div>
+                <div id="drawer-variants" style="display:none; margin-bottom:16px;">
+                    <div id="drawer-sizes" style="margin-bottom:12px;"></div>
+                    <div id="drawer-colors"></div>
+                </div>
+                <button class="btn-large" id="drawer-add-btn">
+                    <i class="ph ph-shopping-bag"></i> Añadir a la Bolsa
+                </button>
+                <button class="btn-large" id="drawer-share-btn"
+                    style="background:transparent; border:1px solid rgba(0,0,0,0.1); color:var(--text-primary); margin-top:8px;"
+                    onclick="shareProduct()">
+                    <i class="ph ph-share-network"></i> Compartir Producto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Form Modal -->
+    <div class="search-overlay" id="checkout-overlay">
+        <div class="search-container">
+            <div class="search-bar" style="display:block; max-height:85vh; overflow-y:auto; padding:24px;">
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid rgba(0,0,0,0.05);">
+                    <h2 style="font-size:20px; font-weight:800; display:flex; align-items:center; gap:8px;"><i
+                            class="ph ph-user-check"></i> Datos de Entrega</h2>
+                    <button class="icon-btn" style="width:36px; height:36px; border:none; background:rgba(0,0,0,0.05);"
+                        onclick="closeCheckoutForm()" aria-label="Cerrar"><i class="ph ph-x"></i></button>
+                </div>
+                <div style="padding: 16px;">
+                    <form id="checkout-form">
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label style="display:block; margin-bottom:4px; font-weight:600; font-size:13px;">Nombre
+                                Completo</label>
+                            <input type="text" id="chk-name" required placeholder="Ej: Juan Pérez"
+                                style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(0,0,0,0.1); outline:none;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label style="display:block; margin-bottom:4px; font-weight:600; font-size:13px;">Cédula /
+                                Documento</label>
+                            <input type="text" id="chk-id" required placeholder="Ej: V-12345678"
+                                style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(0,0,0,0.1); outline:none;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label style="display:block; margin-bottom:4px; font-weight:600; font-size:13px;">Teléfono
+                                de Contacto</label>
+                            <input type="tel" id="chk-phone" required placeholder="Ej: +58 414 0000000"
+                                style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(0,0,0,0.1); outline:none;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 20px;">
+                            <label style="display:block; margin-bottom:4px; font-weight:600; font-size:13px;">Dirección
+                                de Envío Exacta</label>
+                            <textarea id="chk-address" required rows="3"
+                                placeholder="Av. Principal, Edificio, Piso, Referencia..."
+                                style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(0,0,0,0.1); outline:none; font-family:inherit; resize:none;"></textarea>
+                        </div>
+                        
+                        <!-- LAYAWAY OPTIONS -->
+                        <div class="form-group" style="margin-bottom: 20px; padding: 12px; background: rgba(0,0,0,0.02); border-radius: 8px; border: 1px solid rgba(0,0,0,0.05);">
+                            <label style="display:block; margin-bottom:12px; font-weight:800; font-size:14px;"><i class="ph ph-wallet"></i> Tipo de Compra</label>
+                            
+                            <div style="display:flex; gap:12px; margin-bottom: 12px;">
+                                <label style="flex:1; display:flex; align-items:center; gap:8px; cursor:pointer;">
+                                    <input type="radio" name="chk-pay-type" value="full" checked onchange="toggleLayawayOptions()" style="accent-color: var(--accent);">
+                                    <span style="font-size:14px; font-weight:500;">Pago Completo</span>
+                                </label>
+                                <label style="flex:1; display:flex; align-items:center; gap:8px; cursor:pointer;">
+                                    <input type="radio" name="chk-pay-type" value="layaway" onchange="toggleLayawayOptions()" style="accent-color: var(--accent);">
+                                    <span style="font-size:14px; font-weight:500;">Sistema de Apartado</span>
+                                </label>
+                            </div>
+
+                            <div id="layaway-options" style="display:none; border-top: 1px dashed rgba(0,0,0,0.1); padding-top: 12px;">
+                                <label style="display:block; margin-bottom:4px; font-weight:600; font-size:13px;">Plan de Cuotas</label>
+                                <select id="chk-installments" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(0,0,0,0.1); outline:none; margin-bottom: 12px; background:white;" onchange="calculateLayawayInitial()">
+                                    <option value="2">2 Cuotas (Inicial 50%)</option>
+                                    <option value="3">3 Cuotas (Inicial 33%)</option>
+                                    <option value="4">4 Cuotas (Inicial 25%)</option>
+                                </select>
+
+                                <div style="background: white; padding: 12px; border-radius: 8px; border: 1px solid var(--accent); margin-bottom: 12px; text-align:center;">
+                                    <div style="font-size: 12px; color: var(--text-light); font-weight:600; margin-bottom:4px;">Pago Inicial Mínimo:</div>
+                                    <strong id="chk-layaway-initial" style="font-size: 18px; color: var(--accent); display:block;">$0.00</strong>
+                                </div>
+                                
+                                <label style="display:block; margin-bottom:4px; font-weight:600; font-size:13px;">Referencia / Método de Pago (Inicial)</label>
+                                <input type="text" id="chk-reference" placeholder="Ej: Zelle, Binance o Ref Pago Móvil" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(0,0,0,0.1); outline:none;">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="whatsapp-btn" style="width:100%;">
+                            <i class="ph ph-check-circle"></i> Confirmar y Enviar Pedido
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Drawer -->
+    <div class="cart-backdrop" id="cart-backdrop" onclick="closeCart()"></div>
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-drawer-header">
+            <h2><i class="ph ph-handbag"></i> Mi Bolsa</h2>
+            <button class="drawer-close" onclick="closeCart()" aria-label="Cerrar carrito"><i
+                    class="ph ph-x"></i></button>
+        </div>
+        <div class="cart-empty" id="cart-empty">
+            <i class="ph ph-shopping-bag-open"></i>
+            <h3>Tu bolsa está vacía</h3>
+            <p style="font-size: 13px;">Explora el catálogo y añade tus favoritos.</p>
+        </div>
+        <div class="cart-items-list" id="cart-items-list"></div>
+        <div class="cart-footer" id="cart-footer" style="display:none;">
+            <div class="cart-total-row">
+                <span>Total estimado</span>
+                <strong id="cart-total">$0.00</strong>
+            </div>
+            <button class="whatsapp-btn" onclick="openCheckoutForm()">
+                <i class="ph ph-check-square-offset"></i> Procesar Pedido
+            </button>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div class="drawer-overlay" id="qr-modal" onclick="closeQrModal(event)">
+        <div class="drawer-content" onclick="event.stopPropagation()"
+            style="height: auto; padding: 32px 24px; text-align:center; border-radius: 24px 24px 0 0;">
+            <button class="drawer-close" onclick="closeQrModal()" aria-label="Cerrar"><i class="ph ph-x"></i></button>
+            <h2 style="font-size:20px; font-weight:800; margin-bottom:16px;">Código QR</h2>
+            <div
+                style="background:white; padding:16px; border-radius:16px; display:inline-block; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                <img id="qr-image" src="" alt="QR" style="width: 220px; height: 220px; object-fit: contain;">
+            </div>
+            <p style="font-size:14px; color:var(--text-light); margin-bottom: 20px;">Escanea este código para ver
+                directamente el contenido.</p>
+            <button class="btn-large" id="qr-copy-btn" style="padding: 14px;">
+                <i class="ph ph-copy"></i> Copiar Enlace Original
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Scripts -->
+    <script src="config-appsscript.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
